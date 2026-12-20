@@ -226,7 +226,19 @@ export default function App() {
     setCurrentView('home');
   };
 
-  const dynamicGenres = ['All', ...new Set(sheets.map(s => s.genre).filter(Boolean))];
+  const availableGenres = [...new Set(sheets.map(s => s.genre).filter(Boolean))];
+  const originalsGenre = availableGenres.find(
+    genre => String(genre).trim().toUpperCase() === 'ORIGINALS'
+  );
+  const dynamicGenres = [
+    'All',
+    ...(originalsGenre ? [originalsGenre] : []),
+    ...availableGenres.filter(
+      genre =>
+        genre !== originalsGenre &&
+        String(genre).trim().toLowerCase() !== 'all'
+    )
+  ];
 
   
 const searchKeywords = normalizeSearchText(searchTerm)
@@ -526,11 +538,26 @@ const filteredSheets = sheets.filter(sheet => {
                 />
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                   {dynamicGenres.map((genre, idx) => (
-                    <button 
-                      key={idx} 
-                      onClick={() => setSelectedGenre(genre)} 
-                      className="brutal-btn brutal-border uppercase" 
-                      style={{ padding: '0.4rem 0.75rem', backgroundColor: selectedGenre === genre ? '#39EFB2' : '#fff', fontSize: '0.8rem' }}
+                    <button
+                      key={idx}
+                      onClick={() => setSelectedGenre(genre)}
+                      className="brutal-btn brutal-border uppercase"
+                      style={{
+                        padding: '0.4rem 0.75rem',
+                        backgroundColor:
+                          selectedGenre === genre
+                            ? (String(genre).trim().toUpperCase() === 'ORIGINALS' ? '#3B2AA2' : '#39EFB2')
+                            : (String(genre).trim().toUpperCase() === 'ORIGINALS' ? '#FACB54' : '#fff'),
+                        color:
+                          selectedGenre === genre && String(genre).trim().toUpperCase() === 'ORIGINALS'
+                            ? '#fff'
+                            : '#000',
+                        borderColor: String(genre).trim().toUpperCase() === 'ORIGINALS' ? '#3B2AA2' : '#000',
+                        borderWidth: String(genre).trim().toUpperCase() === 'ORIGINALS' ? '3px' : '2px',
+                        fontSize: '0.8rem',
+                        fontWeight: String(genre).trim().toUpperCase() === 'ORIGINALS' ? 700 : 500,
+                        boxShadow: String(genre).trim().toUpperCase() === 'ORIGINALS' ? '2px 2px 0 #3B2AA2' : 'none'
+                      }}
                     >
                       {genre === 'All' ? 'Tất cả' : genre}
                     </button>
