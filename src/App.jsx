@@ -39,7 +39,10 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [currentView, setCurrentView] = useState('home');
+  // currentTrack là bài đang xem; playingTrack là bài thực sự đang phát.
+  // Hai trạng thái độc lập để việc mở bài khác không làm gián đoạn âm thanh.
   const [currentTrack, setCurrentTrack] = useState(null);
+  const [playingTrack, setPlayingTrack] = useState(null);
   const [currentPost, setCurrentPost] = useState(null);
   
   // Trạng thái phát nhạc & Thanh tiến trình
@@ -147,13 +150,13 @@ export default function App() {
 
   useEffect(() => {
     if (audioRef.current) {
-      if (isPlaying) {
+      if (isPlaying && playingTrack?.audio_url) {
         audioRef.current.play().catch(err => console.log("Play error:", err));
       } else {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying, currentTrack]);
+  }, [isPlaying, playingTrack]);
 
   const fetchProfile = async (userId) => {
     let { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
@@ -222,7 +225,10 @@ export default function App() {
     setIsLoggedIn(false);
     setUser(null);
     setIsPlaying(false);
+    setPlayingTrack(null);
     setCurrentTrack(null);
+    setCurrentTime(0);
+    setDuration(0);
     setCurrentView('home');
   };
 
@@ -265,11 +271,9 @@ const filteredSheets = sheets.filter(sheet => {
 
 
   const handlePlaySheet = (sheet) => {
-    if (currentTrack?.id !== sheet.id) {
-      setCurrentTrack(sheet);
-      setIsPlaying(false);
-      setCurrentTime(0);
-    }
+    // Chỉ chuyển bài đang xem. Âm thanh hiện tại tiếp tục phát ở header
+    // cho đến khi người dùng chủ động nhấn Play trên bài mới.
+    setCurrentTrack(sheet);
     setCurrentView('player');
     window.scrollTo(0, 0);
     fetchComments(sheet.id);
@@ -282,10 +286,22 @@ const filteredSheets = sheets.filter(sheet => {
   };
 
   const togglePlay = () => {
-    if (!currentTrack && sheets.length > 0) {
-      setCurrentTrack(sheets[0]);
+    if (!currentTrack?.audio_url) return;
+
+    if (playingTrack?.id !== currentTrack.id) {
+      // Nhấn Play ở trang bài khác: chủ động chuyển sang bài đó.
+      setPlayingTrack(currentTrack);
+      setCurrentTime(0);
+      setDuration(0);
+      setIsPlaying(true);
+      return;
     }
-    setIsPlaying(!isPlaying);
+
+    setIsPlaying(value => !value);
+  };
+
+  const toggleHeaderPlay = () => {
+    setIsPlaying(value => !value);
   };
 
   const handleTimeUpdate = () => {
@@ -467,10 +483,10 @@ const filteredSheets = sheets.filter(sheet => {
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       `}</style>
       
-      {currentTrack?.audio_url && (
-        <audio 
-          ref={audioRef} 
-          src={currentTrack.audio_url} 
+      {playingTrack?.audio_url && (
+        <audio
+          ref={audioRef}
+          src={playingTrack.audio_url}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={() => setIsPlaying(false)}
@@ -482,16 +498,31 @@ const filteredSheets = sheets.filter(sheet => {
           jang.logn18 nhạc chí
         </div>
 
-        {currentTrack && (
-          <div className="brutal-border" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', backgroundColor: '#FACB54', padding: '0.35rem 1rem', boxShadow: '2px 2px 0px #000' }}>
-            <button onClick={togglePlay} className="brutal-btn brutal-border" style={{ width: '2rem', height: '2rem', backgroundColor: '#3B2AA2', color: '#fff' }}>
+        {playingTrack && (
+          <div className="brutal-border" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', backgroundColor: '#FACB54', padding: '0.35rem 0.75rem', boxShadow: '2px 2px 0px #000', minWidth: 0 }}>
+            <button onClick={toggleHeaderPlay} className="brutal-btn brutal-border" aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục phát'} style={{ width: '2rem', height: '2rem', flexShrink: 0, backgroundColor: '#3B2AA2', color: '#fff' }}>
               {isPlaying ? <Pause size={14} /> : <Play size={14} />}
             </button>
-            <div className="truncate" style={{ maxWidth: '180px', fontSize: '0.85rem', fontWeight: 'bold' }}>
-              {currentTrack.title}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', minWidth: 0, width: 'min(190px, 28vw)' }}>
+              <div className="truncate" title={playingTrack.title} style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
+                {playingTrack.title}
+              </div>
+              <input
+                type="range"
+                min="0"
+                max={duration || 100}
+                step="0.1"
+                value={Math.min(currentTime, duration || 100)}
+                onChange={handleSeek}
+                aria-label="Tua bài hát đang phát"
+                style={{ width: '100%', height: '0.65rem', cursor: 'pointer', accentColor: '#3B2AA2' }}
+              />
             </div>
+            <span style={{ fontSize: '0.68rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+              {formatTime(currentTime)} / {formatTime(duration)}
+            </span>
             {currentView !== 'player' && (
-              <button onClick={() => setCurrentView('player')} className="brutal-btn brutal-border uppercase" style={{ padding: '0.2rem 0.5rem', backgroundColor: '#fff', fontSize: '0.75rem' }}>
+              <button onClick={() => { setCurrentTrack(playingTrack); setCurrentView('player'); fetchComments(playingTrack.id); }} className="brutal-btn brutal-border uppercase" style={{ padding: '0.2rem 0.5rem', backgroundColor: '#fff', fontSize: '0.75rem', flexShrink: 0 }}>
                 Xem
               </button>
             )}
@@ -688,13 +719,13 @@ const filteredSheets = sheets.filter(sheet => {
               {currentTrack.audio_url ? (
                 <div className="brutal-border" style={{ padding: '1.25rem', backgroundColor: '#f3f4f6', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <button onClick={togglePlay} className="brutal-btn brutal-border" style={{ width: '3rem', height: '3rem', backgroundColor: '#3B2AA2', color: '#fff', flexShrink: 0 }}>
-                      {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+                    <button onClick={togglePlay} disabled={!currentTrack.audio_url} className="brutal-btn brutal-border" style={{ width: '3rem', height: '3rem', backgroundColor: '#3B2AA2', color: '#fff', flexShrink: 0 }}>
+                      {playingTrack?.id === currentTrack.id && isPlaying ? <Pause size={20} /> : <Play size={20} />}
                     </button>
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 'bold' }}>
                         <span>Đang phát âm thanh trực tiếp</span>
-                        <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
+                        <span>{playingTrack?.id === currentTrack.id ? formatTime(currentTime) : '0:00'} / {playingTrack?.id === currentTrack.id ? formatTime(duration) : '0:00'}</span>
                       </div>
                       <input 
                         type="range" 
