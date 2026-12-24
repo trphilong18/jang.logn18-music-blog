@@ -730,10 +730,11 @@ const filteredSheets = sheets.filter(sheet => {
                       <input 
                         type="range" 
                         min="0" 
-                        max={duration || 100} 
-                        value={currentTime} 
+                        max={playingTrack?.id === currentTrack.id ? (duration || 100) : 100} 
+                        value={playingTrack?.id === currentTrack.id ? currentTime : 0} 
+                        disabled={playingTrack?.id !== currentTrack.id}
                         onChange={handleSeek}
-                        style={{ width: '100%', cursor: 'pointer', accentColor: '#3B2AA2' }}
+                        style={{ width: '100%', cursor: playingTrack?.id === currentTrack.id ? 'pointer' : 'not-allowed', accentColor: '#3B2AA2', opacity: playingTrack?.id === currentTrack.id ? 1 : 0.45 }}
                       />
                     </div>
                   </div>
