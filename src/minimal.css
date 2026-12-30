@@ -188,3 +188,17 @@ footer a { background: #fff !important; border: 1px solid #d8d8d8 !important; co
 .song-card__genre { color: #666; font-size: 11px; }
 .song-card__genre--original { color: #111; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; border-bottom: 1px solid #111; padding-bottom: 2px; }
 .song-card__date { display: inline-flex; align-items: center; gap: 5px; color: #777; font-size: 11px; }
+
+.site-header > div:nth-child(2) { order: 3; }
+.site-header > div:nth-child(3) { order: 2; }
+.site-header > div:nth-child(4) { order: 4; }
+.site-header > div:nth-child(3) {
+  border: 1px solid #dedede !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  padding: 6px 10px !important;
+}
+.site-header > div:nth-child(3) button { background: #fff !important; color: #171717 !important; }
+footer .brutal-border { background: #fff !important; color: #171717 !important; }
+footer .brutal-border h2 { background: #fff !important; color: #171717 !important; }
+footer .brutal-border p { color: #444 !important; }
