@@ -504,7 +504,7 @@ const filteredSheets = sheets.filter(sheet => {
           </button>
           <div className="header-now-playing__info">
             <span className="header-now-playing__title">{playingTrack?.title || 'Chưa phát'}</span>
-            <input type="range" min="0" max={duration || 100} step="0.1" value={playingTrack ? Math.min(currentTime, duration || 100) : 0} onChange={handleSeek} disabled={!playingTrack} aria-label="Tua bài hát đang phát" />
+            <input className="minimal-range minimal-range--header" type="range" min="0" max={duration || 100} step="0.1" value={playingTrack ? Math.min(currentTime, duration || 100) : 0} style={{ "--range-progress": `${playingTrack && duration > 0 ? (Math.min(currentTime, duration) / duration) * 100 : 0}%` }} onChange={handleSeek} disabled={!playingTrack} aria-label="Tua bài hát đang phát" />
           </div>
           <span className="header-now-playing__time">{playingTrack ? `${formatTime(currentTime)} / ${formatTime(duration)}` : '—:— / —:—'}</span>
           {(
@@ -704,6 +704,7 @@ const filteredSheets = sheets.filter(sheet => {
                   value={playingTrack?.id === currentTrack.id ? currentTime : 0}
                   disabled={playingTrack?.id !== currentTrack.id}
                   onChange={handleSeek}
+                  style={{ "--range-progress": `${playingTrack?.id === currentTrack.id && duration > 0 ? (Math.min(currentTime, duration) / duration) * 100 : 0}%` }}
                   aria-label="Tua bài hát"
                 />
                 {!currentTrack.audio_url && <p className="player-audio-note">Bài hát này chưa có file Audio MP3 đính kèm.</p>}
