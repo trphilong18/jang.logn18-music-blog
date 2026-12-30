@@ -493,9 +493,20 @@ const filteredSheets = sheets.filter(sheet => {
         />
       )}
 
-      <header className="brutal-border" style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: '#fff', borderTop: 'none', borderLeft: 'none', borderRight: 'none', padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+      <header className="brutal-border site-header" style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: '#fff', borderTop: 'none', borderLeft: 'none', borderRight: 'none', padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <div className="font-title uppercase" style={{ fontSize: '1.5rem', cursor: 'pointer' }} onClick={() => setCurrentView('home')}>
           jang.logn18 nhạc chí
+        </div>
+
+        <div className="header-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={event => setSearchTerm(event.target.value)}
+            placeholder="Tìm kiếm nhạc khúc, nghệ sĩ, ca từ..."
+            aria-label="Tìm kiếm nhạc khúc, nghệ sĩ và ca từ"
+          />
         </div>
 
         {playingTrack && (
