@@ -507,13 +507,13 @@ const filteredSheets = sheets.filter(sheet => {
             <input type="range" min="0" max={duration || 100} step="0.1" value={playingTrack ? Math.min(currentTime, duration || 100) : 0} onChange={handleSeek} disabled={!playingTrack} aria-label="Tua bài hát đang phát" />
           </div>
           <span className="header-now-playing__time">{playingTrack ? `${formatTime(currentTime)} / ${formatTime(duration)}` : '—:— / —:—'}</span>
-          {playingTrack && currentView === 'player' && currentTrack?.id === playingTrack.id ? null : (
+          {(
             <button className="header-now-playing__view" onClick={() => {
               if (!playingTrack) return;
               setCurrentTrack(playingTrack);
               setCurrentView('player');
               fetchComments(playingTrack.id);
-            }} disabled={!playingTrack}>Xem</button>
+            }} disabled={!playingTrack || (currentView === 'player' && currentTrack?.id === playingTrack.id)} aria-label={currentView === 'player' && currentTrack?.id === playingTrack?.id ? 'Đang xem bài đang phát' : 'Xem bài đang phát'}>Xem</button>
           )}
         </section>
 
@@ -660,116 +660,88 @@ const filteredSheets = sheets.filter(sheet => {
         )}
 
         {currentView === 'player' && currentTrack && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-            <div className="brutal-border brutal-shadow-purple" style={{ padding: '2rem', backgroundColor: '#fff' }}>
-              
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-                <button onClick={() => setCurrentView('home')} className="brutal-btn brutal-border brutal-shadow-mint uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#39EFB2', gap: '0.5rem' }}>
-                  <ChevronLeft size={18} /> Quy hồi
-                </button>
-                <div style={{ display: 'flex', gap: '0.75rem' }}>
-                  <button onClick={toggleLike} disabled={isSavingLike} className="brutal-btn brutal-border brutal-shadow-yellow uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: isCurrentLiked ? '#ef4444' : '#fff', color: isCurrentLiked ? '#fff' : '#000', gap: '0.5rem' }}>
-                    <Heart size={16} fill={isCurrentLiked ? '#fff' : 'none'} /> {isCurrentLiked ? 'Đã Lưu' : 'Lưu'}
-                  </button>
-                  <button onClick={handleShare} className="brutal-btn brutal-border uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#fff', gap: '0.5rem' }}>
-                    <Share2 size={16} /> Phức chế liên kết
-                  </button>
-                </div>
+          <div className="player-layout">
+            <section className="player-sheet">
+              <div className="player-section-heading">
+                <h2>Nhạc phổ</h2>
+                {currentTrack.pdf_url && <a href={currentTrack.pdf_url} target="_blank" rel="noreferrer" className="player-action player-action--primary"><FileDown size={16} /> Mở PDF</a>}
               </div>
-
-              <h1 className="font-title uppercase" style={{ fontSize: '2.25rem', marginBottom: '0.75rem' }}>{currentTrack.title}</h1>
-             {currentTrack.artists && (
-  <p style={{ fontSize: '1.05rem', fontWeight: '600', marginBottom: '0.75rem', color: '#1f2937' }}>
-    {currentTrack.artists}
-  </p>
-)}
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', marginBottom: '1.25rem', fontSize: '0.9rem', fontWeight: 'bold', color: '#4b5563' }}>
-                <p className="uppercase">Thể loại: {currentTrack.genre}</p>
-                <p style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Calendar size={14} /> Ngày đăng: {formatDateTime(currentTrack.created_at)}
-                </p>
-              </div>
-
-
-              
-              {currentTrack.audio_url ? (
-                <div className="brutal-border" style={{ padding: '1.25rem', backgroundColor: '#f3f4f6', marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <button onClick={togglePlay} disabled={!currentTrack.audio_url} className="brutal-btn brutal-border" style={{ width: '3rem', height: '3rem', backgroundColor: '#3B2AA2', color: '#fff', flexShrink: 0 }}>
-                      {playingTrack?.id === currentTrack.id && isPlaying ? <Pause size={20} /> : <Play size={20} />}
-                    </button>
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                        <span>Đang phát âm thanh trực tiếp</span>
-                        <span>{playingTrack?.id === currentTrack.id ? formatTime(currentTime) : '0:00'} / {playingTrack?.id === currentTrack.id ? formatTime(duration) : '0:00'}</span>
-                      </div>
-                      <input 
-                        type="range" 
-                        min="0" 
-                        max={playingTrack?.id === currentTrack.id ? (duration || 100) : 100} 
-                        value={playingTrack?.id === currentTrack.id ? currentTime : 0} 
-                        disabled={playingTrack?.id !== currentTrack.id}
-                        onChange={handleSeek}
-                        style={{ width: '100%', cursor: playingTrack?.id === currentTrack.id ? 'pointer' : 'not-allowed', accentColor: '#3B2AA2', opacity: playingTrack?.id === currentTrack.id ? 1 : 0.45 }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="brutal-border" style={{ padding: '0.75rem', backgroundColor: '#fef3c7', marginBottom: '1.5rem', fontWeight: 'bold', fontSize: '0.875rem' }}>
-                  ⚠️ Bài hát này chưa có file Audio MP3 đính kèm.
-                </div>
-              )}
-
-              <LyricsSection key={currentTrack.id} track={currentTrack} />
-
-              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', borderTop: '2px solid #000', paddingTop: '1.25rem' }}>
-                {currentTrack.pdf_url && <a href={currentTrack.pdf_url} target="_blank" rel="noreferrer" className="brutal-btn brutal-border brutal-shadow-mint uppercase" style={{ padding: '0.6rem 1.25rem', backgroundColor: '#3B2AA2', color: '#fff', textDecoration: 'none', gap: '0.5rem' }}><FileDown size={16} /> Tải PDF</a>}
-                {currentTrack.midi_url && <a href={currentTrack.midi_url} target="_blank" rel="noreferrer" className="brutal-btn brutal-border brutal-shadow-yellow uppercase" style={{ padding: '0.6rem 1.25rem', backgroundColor: '#FACB54', color: '#000', textDecoration: 'none', gap: '0.5rem' }}><Disc size={16} /> Tải MIDI</a>}
-                {currentTrack.audio_url && <a href={currentTrack.audio_url} target="_blank" rel="noreferrer" className="brutal-btn brutal-border uppercase" style={{ padding: '0.6rem 1.25rem', backgroundColor: '#fff', color: '#000', textDecoration: 'none', gap: '0.5rem' }}><FileAudio size={16} /> Tải MP3</a>}
-              </div>
-
-            </div>
-
-            <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <h2 className="font-title uppercase" style={{ fontSize: '1.5rem' }}>Nhạc phổ</h2>
               {currentTrack.pdf_url ? (
-                <div className="brutal-border brutal-shadow-purple" style={{ width: '100%', height: '700px', backgroundColor: '#fff' }}>
-                  <iframe src={currentTrack.pdf_url} title={`Nhạc phổ: ${currentTrack.title}`} style={{ width: '100%', height: '100%', border: 'none' }} />
+                <div className="player-pdf-frame">
+                  <iframe src={currentTrack.pdf_url} title={`Nhạc phổ: ${currentTrack.title}`} />
                 </div>
               ) : (
-                <div className="brutal-border brutal-shadow-purple" style={{ padding: '2rem', textAlign: 'center', backgroundColor: '#f9fafb' }}>
-                  <p className="font-title uppercase" style={{ color: '#9ca3af' }}>Chưa có file PDF xem trước cho bản nhạc này</p>
-                </div>
+                <div className="player-pdf-empty">Chưa có file PDF xem trước cho bản nhạc này.</div>
               )}
             </section>
 
-            <div className="brutal-border brutal-shadow-yellow" style={{ padding: '1.5rem', backgroundColor: '#fff' }}>
-              <h2 className="font-title uppercase" style={{ marginBottom: '1rem' }}>Bình Luận ({comments.length})</h2>
-              {isLoggedIn ? (
-                <form onSubmit={handleAddComment} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
-                  <textarea value={newCommentText} onChange={e => setNewCommentText(e.target.value)} className="brutal-border" style={{ padding: '0.75rem', minHeight: '80px', backgroundColor: '#fff' }} placeholder="Nhập bình luận của bạn..."></textarea>
-                  <button type="submit" className="brutal-btn brutal-border brutal-shadow-mint uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#39EFB2', alignSelf: 'flex-end', gap: '0.5rem' }}><Send size={16} /> Đăng Bình Luận</button>
-                </form>
-              ) : <p style={{ marginBottom: '1rem', fontWeight: 'bold' }}>Vui lòng đăng nhập để tham gia bình luận.</p>}
+            <aside className="player-sidebar">
+              <button onClick={() => setCurrentView('home')} className="player-action player-action--quiet"><ChevronLeft size={17} /> Trở về danh sách</button>
+              <div className="player-track-heading">
+                <h1>{currentTrack.title}</h1>
+                {currentTrack.artists && <p>{currentTrack.artists}</p>}
+                <div className="player-track-meta">
+                  {currentTrack.genre && <span>{currentTrack.genre}</span>}
+                  <span><Calendar size={13} /> {formatDateTime(currentTrack.created_at)}</span>
+                </div>
+              </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {comments.map(cmt => (
-                  <div key={cmt.id} className="brutal-border" style={{ padding: '1rem', backgroundColor: '#f9fafb', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#3B2AA2' }}>
-                        {cmt.user_name || 'Người dùng ẩn danh'}
-                      </span>
-                      <span style={{ fontSize: '0.7rem', color: '#6b7280', fontWeight: 'bold' }}>
-                        {formatDateTime(cmt.created_at)}
-                      </span>
-                    </div>
-                    <p style={{ fontWeight: '500', marginTop: '0.25rem' }}>{cmt.content}</p>
+              <div className="player-controls">
+                <div className="player-controls__top">
+                  <button onClick={togglePlay} disabled={!currentTrack.audio_url} className="player-play-button" aria-label={playingTrack?.id === currentTrack.id && isPlaying ? 'Tạm dừng' : 'Phát'}>
+                    {playingTrack?.id === currentTrack.id && isPlaying ? <Pause size={19} /> : <Play size={19} />}
+                  </button>
+                  <div className="player-controls__labels">
+                    <strong>{playingTrack?.id === currentTrack.id ? 'Đang phát' : 'Phát nhạc'}</strong>
+                    <span>{playingTrack?.id === currentTrack.id ? formatTime(currentTime) : '0:00'} / {playingTrack?.id === currentTrack.id ? formatTime(duration) : '0:00'}</span>
                   </div>
+                </div>
+                <input
+                  className="minimal-range minimal-range--player"
+                  type="range"
+                  min="0"
+                  max={playingTrack?.id === currentTrack.id ? (duration || 100) : 100}
+                  value={playingTrack?.id === currentTrack.id ? currentTime : 0}
+                  disabled={playingTrack?.id !== currentTrack.id}
+                  onChange={handleSeek}
+                  aria-label="Tua bài hát"
+                />
+                {!currentTrack.audio_url && <p className="player-audio-note">Bài hát này chưa có file Audio MP3 đính kèm.</p>}
+              </div>
+
+              <LyricsSection key={currentTrack.id} track={currentTrack} />
+
+              <div className="player-downloads">
+                {currentTrack.pdf_url && <a href={currentTrack.pdf_url} target="_blank" rel="noreferrer" className="player-action player-action--primary"><FileDown size={16} /> PDF</a>}
+                {currentTrack.midi_url && <a href={currentTrack.midi_url} target="_blank" rel="noreferrer" className="player-action player-action--primary"><Disc size={16} /> MIDI</a>}
+                {currentTrack.audio_url && <a href={currentTrack.audio_url} target="_blank" rel="noreferrer" className="player-action player-action--primary"><FileAudio size={16} /> MP3</a>}
+              </div>
+
+              <div className="player-secondary-actions">
+                <button onClick={toggleLike} disabled={isSavingLike} className={`player-action ${isCurrentLiked ? 'player-action--saved' : 'player-action--quiet'}`}>
+                  <Heart size={16} fill={isCurrentLiked ? 'currentColor' : 'none'} /> {isCurrentLiked ? 'Đã lưu' : 'Lưu'}
+                </button>
+                <button onClick={handleShare} className="player-action player-action--quiet"><Share2 size={16} /> Chia sẻ</button>
+              </div>
+            </aside>
+
+            <section className="player-comments">
+              <h2>Bình luận ({comments.length})</h2>
+              {isLoggedIn ? (
+                <form onSubmit={handleAddComment} className="player-comment-form">
+                  <textarea value={newCommentText} onChange={e => setNewCommentText(e.target.value)} placeholder="Nhập bình luận của bạn..." />
+                  <button type="submit" className="player-action player-action--primary"><Send size={16} /> Đăng bình luận</button>
+                </form>
+              ) : <p className="player-login-note">Vui lòng đăng nhập để tham gia bình luận.</p>}
+              <div className="player-comment-list">
+                {comments.map(cmt => (
+                  <article key={cmt.id} className="player-comment">
+                    <div><strong>{cmt.user_name || 'Người dùng ẩn danh'}</strong><time>{formatDateTime(cmt.created_at)}</time></div>
+                    <p>{cmt.content}</p>
+                  </article>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
         )}
 
