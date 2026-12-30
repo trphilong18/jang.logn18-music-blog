@@ -494,8 +494,9 @@ const filteredSheets = sheets.filter(sheet => {
       )}
 
       <header className="site-header" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
-        <div className="site-header__brand" onClick={() => setCurrentView('home')}>
-          jang.logn18 nhạc chí
+        <div className="site-header__brand" onClick={() => setCurrentView('home')} aria-label="jang.logn18 music blog">
+          <img src="/logo.svg" alt="" className="site-header__logo" />
+          <span>jang.logn18 music blog</span>
         </div>
 
         <section className="header-now-playing" aria-label="Trình phát thu nhỏ">
