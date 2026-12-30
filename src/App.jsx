@@ -493,61 +493,43 @@ const filteredSheets = sheets.filter(sheet => {
         />
       )}
 
-      <header className="brutal-border site-header" style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: '#fff', borderTop: 'none', borderLeft: 'none', borderRight: 'none', padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <div className="font-title uppercase" style={{ fontSize: '1.5rem', cursor: 'pointer' }} onClick={() => setCurrentView('home')}>
+      <header className="site-header" style={{ position: 'sticky', top: 0, zIndex: 50 }}>
+        <div className="site-header__brand" onClick={() => setCurrentView('home')}>
           jang.logn18 nhạc chí
         </div>
 
-        <div className="header-search">
-          <Search size={18} aria-hidden="true" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={event => setSearchTerm(event.target.value)}
-            placeholder="Tìm kiếm nhạc khúc, nghệ sĩ, ca từ..."
-            aria-label="Tìm kiếm nhạc khúc, nghệ sĩ và ca từ"
-          />
-        </div>
-
-        {playingTrack && (
-          <div className="brutal-border" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', backgroundColor: '#FACB54', padding: '0.35rem 0.75rem', boxShadow: '2px 2px 0px #000', minWidth: 0 }}>
-            <button onClick={toggleHeaderPlay} className="brutal-btn brutal-border" aria-label={isPlaying ? 'Tạm dừng' : 'Tiếp tục phát'} style={{ width: '2rem', height: '2rem', flexShrink: 0, backgroundColor: '#3B2AA2', color: '#fff' }}>
-              {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-            </button>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', minWidth: 0, width: 'min(190px, 28vw)' }}>
-              <div className="truncate" title={playingTrack.title} style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
-                {playingTrack.title}
-              </div>
-              <input
-                type="range"
-                min="0"
-                max={duration || 100}
-                step="0.1"
-                value={Math.min(currentTime, duration || 100)}
-                onChange={handleSeek}
-                aria-label="Tua bài hát đang phát"
-                style={{ width: '100%', height: '0.65rem', cursor: 'pointer', accentColor: '#3B2AA2' }}
-              />
-            </div>
-            <span style={{ fontSize: '0.68rem', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </span>
-            {currentView !== 'player' && (
-              <button onClick={() => { setCurrentTrack(playingTrack); setCurrentView('player'); fetchComments(playingTrack.id); }} className="brutal-btn brutal-border uppercase" style={{ padding: '0.2rem 0.5rem', backgroundColor: '#fff', fontSize: '0.75rem', flexShrink: 0 }}>
-                Xem
-              </button>
-            )}
+        <section className="header-now-playing" aria-label="Trình phát thu nhỏ">
+          <button onClick={playingTrack ? toggleHeaderPlay : undefined} disabled={!playingTrack} className="header-now-playing__toggle" aria-label={playingTrack ? (isPlaying ? 'Tạm dừng' : 'Tiếp tục phát') : 'Chưa có bài hát phát'}>
+            {playingTrack && isPlaying ? <Pause size={15} /> : <Play size={15} />}
+          </button>
+          <div className="header-now-playing__info">
+            <span className="header-now-playing__title">{playingTrack?.title || 'Chưa phát'}</span>
+            <input type="range" min="0" max={duration || 100} step="0.1" value={playingTrack ? Math.min(currentTime, duration || 100) : 0} onChange={handleSeek} disabled={!playingTrack} aria-label="Tua bài hát đang phát" />
           </div>
-        )}
-        
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <span className="header-now-playing__time">{playingTrack ? `${formatTime(currentTime)} / ${formatTime(duration)}` : '—:— / —:—'}</span>
+          {playingTrack && currentView === 'player' && currentTrack?.id === playingTrack.id ? null : (
+            <button className="header-now-playing__view" onClick={() => {
+              if (!playingTrack) return;
+              setCurrentTrack(playingTrack);
+              setCurrentView('player');
+              fetchComments(playingTrack.id);
+            }} disabled={!playingTrack}>Xem</button>
+          )}
+        </section>
+
+        <label className="header-search">
+          <Search size={18} aria-hidden="true" />
+          <input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Tìm kiếm nhạc khúc, nghệ sĩ, ca từ..." aria-label="Tìm kiếm nhạc khúc, nghệ sĩ và ca từ" />
+        </label>
+
+        <div className="site-header__profile">
           {isLoggedIn ? (
-            <button onClick={() => setCurrentView('profile')} className="brutal-btn brutal-border brutal-shadow-purple uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#FACB54', color: '#000', gap: '0.5rem' }}>
-              <User size={16} /> {profile?.display_name || user?.email}
+            <button onClick={() => setCurrentView('profile')} className="brutal-btn">
+              <User size={16} /> <span>{profile?.display_name || user?.email}</span>
             </button>
           ) : (
-            <button onClick={handleLogin} className="brutal-btn brutal-border brutal-shadow-mint uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#3B2AA2', color: '#fff', gap: '0.5rem' }}>
-              <User size={16} /> Đăng nhập
+            <button onClick={handleLogin} className="brutal-btn">
+              <User size={16} /> <span>Đăng nhập</span>
             </button>
           )}
         </div>
@@ -583,23 +565,7 @@ const filteredSheets = sheets.filter(sheet => {
                     <button
                       key={idx}
                       onClick={() => setSelectedGenre(genre)}
-                      className="brutal-btn brutal-border uppercase"
-                      style={{
-                        padding: '0.4rem 0.75rem',
-                        backgroundColor:
-                          selectedGenre === genre
-                            ? (String(genre).trim().toUpperCase() === 'ORIGINALS' ? '#3B2AA2' : '#39EFB2')
-                            : (String(genre).trim().toUpperCase() === 'ORIGINALS' ? '#FACB54' : '#fff'),
-                        color:
-                          selectedGenre === genre && String(genre).trim().toUpperCase() === 'ORIGINALS'
-                            ? '#fff'
-                            : '#000',
-                        borderColor: String(genre).trim().toUpperCase() === 'ORIGINALS' ? '#3B2AA2' : '#000',
-                        borderWidth: String(genre).trim().toUpperCase() === 'ORIGINALS' ? '3px' : '2px',
-                        fontSize: '0.8rem',
-                        fontWeight: String(genre).trim().toUpperCase() === 'ORIGINALS' ? 700 : 500,
-                        boxShadow: String(genre).trim().toUpperCase() === 'ORIGINALS' ? '2px 2px 0 #3B2AA2' : 'none'
-                      }}
+                      className={`genre-filter${selectedGenre === genre ? ' is-selected' : ''}${String(genre).trim().toUpperCase() === 'ORIGINALS' ? ' is-originals' : ''}`}
                     >
                       {genre === 'All' ? 'Tất cả' : genre}
                     </button>
