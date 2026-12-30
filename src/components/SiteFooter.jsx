@@ -10,9 +10,9 @@ export default function SiteFooter() {
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
             
             {/* CỤM BÊN TRÁI (AVATAR + TÊN + MÔ TẢ) */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap', flex: 1, minWidth: '280px' }}>
-              <div className="brutal-border brutal-shadow-yellow" style={{ width: '8rem', height: '8rem', backgroundColor: '#39EFB2', overflow: 'hidden', flexShrink: 0 }}>
-                <img src="/1794575745034.jpg" alt="Trương Phi Long" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div style={{ display: 'flex', alignItems: 'stretch', gap: '2rem', flexWrap: 'wrap', flex: 1, minWidth: '280px' }}>
+              <div className="brutal-border brutal-shadow-yellow" style={{ width: '10rem', minHeight: '100%', alignSelf: 'stretch', backgroundColor: '#fff', overflow: 'hidden', flexShrink: 0 }}>
+                <img src="/1794575745034.jpg" alt="Trương Phi Long" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </div>
               <div style={{ flex: 1, minWidth: '220px', maxWidth: '450px' }}>
                 <h2 className="font-title uppercase brutal-border brutal-shadow-mint" style={{ display: 'inline-block', backgroundColor: '#fff', color: '#000', padding: '0.5rem 1.25rem', fontSize: '2rem', marginBottom: '0.75rem' }}>
