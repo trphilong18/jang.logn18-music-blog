@@ -457,7 +457,7 @@ const filteredSheets = sheets.filter(sheet => {
   const savedSheetsList = sheets.filter(s => likedSheetIds.includes(s.id));
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#ffffff', color: '#000000', fontFamily: "'Space Grotesk', sans-serif" }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#ffffff', color: '#000000', fontFamily: "'Inter', sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Phudu:wght@400;500;700;900&display=swap');
