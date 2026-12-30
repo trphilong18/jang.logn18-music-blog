@@ -560,3 +560,39 @@ footer .brutal-border p { color: #444 !important; }
   .player-lyrics { flex: initial; min-height: 0; }
   .player-lyrics__content { max-height: 38vh; }
 }
+
+/* Lyrics: collapsed by default; expanded content scrolls within the sidebar. */
+.player-lyrics {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto;
+}
+.player-lyrics:not([open]) > summary {
+  border-bottom: 0;
+}
+.player-lyrics:not([open]) .player-lyrics__content {
+  display: none;
+}
+.player-lyrics[open] {
+  flex: 1 1 0 !important;
+  min-height: 150px !important;
+  height: 0;
+}
+.player-lyrics[open] .player-lyrics__content {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 760px) {
+  .player-lyrics[open] {
+    height: auto;
+    flex: initial !important;
+  }
+  .player-lyrics[open] .player-lyrics__content {
+    max-height: 38vh;
+  }
+}
