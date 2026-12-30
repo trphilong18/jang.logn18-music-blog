@@ -748,26 +748,64 @@ const filteredSheets = sheets.filter(sheet => {
         )}
 
         {currentView === 'profile' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', maxWidth: '800px', margin: '0 auto' }}>
-            <button onClick={() => setCurrentView('home')} className="brutal-btn brutal-border brutal-shadow-mint uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#fff', alignSelf: 'flex-start' }}><ChevronLeft size={18} /> Quy hồi</button>
-            <div className="brutal-border brutal-shadow-purple" style={{ padding: '2.5rem', backgroundColor: '#39EFB2', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <h1 className="font-title uppercase" style={{ fontSize: '2rem' }}>{profile?.display_name}</h1>
-                <p style={{ fontWeight: 'bold' }}>{user?.email}</p>
-              </div>
-              <button onClick={handleLogout} className="brutal-btn brutal-border uppercase" style={{ padding: '0.5rem 1rem', backgroundColor: '#fff' }}>Đăng Xuất</button>
-            </div>
+          <section className="profile-page" aria-labelledby="profile-heading">
+            <button
+              type="button"
+              onClick={() => setCurrentView('home')}
+              className="profile-back"
+            >
+              <ChevronLeft size={17} aria-hidden="true" />
+              <span>Quy hồi</span>
+            </button>
 
-            <div className="brutal-border brutal-shadow-purple" style={{ padding: '1.5rem', backgroundColor: '#FACB54' }}>
-              <h2 className="font-title uppercase" style={{ marginBottom: '1rem' }}>Nhạc khúc đã lưu ({savedSheetsList.length})</h2>
-              {likesError && <p role="alert" style={{ color: '#991b1b', backgroundColor: '#fef2f2', padding: '0.75rem', marginBottom: '0.75rem', fontWeight: 'bold', overflowWrap: 'anywhere' }}>Lỗi đồng bộ bài hát đã lưu: {likesError}</p>}
-              {savedSheetsList.map(sh => (
-                <div key={sh.id} className="brutal-btn brutal-border" style={{ width: '100%', padding: '0.5rem', backgroundColor: '#fff', justifyContent: 'space-between', marginBottom: '0.5rem' }} onClick={() => handlePlaySheet(sh)}>
-                  <span>{sh.title}</span> <Play size={16}/>
+            <section className="profile-account" aria-labelledby="profile-heading">
+              <div className="profile-account__identity">
+                <p className="profile-eyebrow">Tài khoản</p>
+                <h1 id="profile-heading">{profile?.display_name || 'Thành viên'}</h1>
+                <p className="profile-account__email">{user?.email}</p>
+              </div>
+              <button type="button" onClick={handleLogout} className="profile-logout">
+                Đăng xuất
+              </button>
+            </section>
+
+            <section className="profile-saved" aria-labelledby="profile-saved-heading">
+              <header className="profile-saved__header">
+                <div>
+                  <p className="profile-eyebrow">Thư viện cá nhân</p>
+                  <h2 id="profile-saved-heading">Nhạc khúc đã lưu</h2>
                 </div>
-              ))}
-            </div>
-          </div>
+                <span className="profile-saved__count" aria-label={`${savedSheetsList.length} bài hát`}>
+                  {savedSheetsList.length}
+                </span>
+              </header>
+
+              {likesError && (
+                <p className="profile-error" role="alert">
+                  Lỗi đồng bộ bài hát đã lưu: {likesError}
+                </p>
+              )}
+
+              {savedSheetsList.length > 0 ? (
+                <div className="profile-song-list">
+                  {savedSheetsList.map((sh, index) => (
+                    <button
+                      type="button"
+                      key={sh.id}
+                      className="profile-song"
+                      onClick={() => handlePlaySheet(sh)}
+                    >
+                      <span className="profile-song__index">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="profile-song__title">{sh.title}</span>
+                      <span className="profile-song__play" aria-hidden="true"><Play size={16} /></span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="profile-empty">Bạn chưa lưu nhạc khúc nào.</p>
+              )}
+            </section>
+          </section>
         )}
       </main>
 
