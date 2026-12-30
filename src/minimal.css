@@ -493,3 +493,70 @@ footer .brutal-border p { color: #444 !important; }
   .site-header { grid-template-columns: minmax(165px,.8fr) minmax(340px,1.3fr) minmax(220px,1fr); }
 }
 @media (max-width: 700px) { .header-now-playing { height: 52px !important; } }
+
+
+/* Brand mark beside the site title. */
+.site-header__brand {
+  gap: 11px;
+  text-decoration: none;
+}
+.site-header__logo {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  object-fit: contain;
+}
+
+/* Keep the sidebar the same height as the sheet panel. Lyrics scroll within it. */
+.player-layout { align-items: stretch; }
+.player-sheet { min-height: 0; }
+.player-sidebar {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.player-lyrics {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 150px;
+  margin: 0 !important;
+  overflow: hidden;
+  border: 1px solid #dedede !important;
+  background: #fff;
+}
+.player-lyrics > summary {
+  flex: 0 0 auto;
+  padding: 13px 14px;
+  border-bottom: 1px solid #dedede;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.player-lyrics__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #a3a3a3 #f2f2f2;
+}
+.player-lyrics__content p {
+  color: #333;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.85;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.player-lyrics__content::-webkit-scrollbar { width: 6px; }
+.player-lyrics__content::-webkit-scrollbar-track { background: #f2f2f2; }
+.player-lyrics__content::-webkit-scrollbar-thumb { background: #a3a3a3; }
+@media (max-width: 760px) {
+  .player-sidebar { height: auto; min-height: 0; overflow: visible; }
+  .player-lyrics { flex: initial; min-height: 0; }
+  .player-lyrics__content { max-height: 38vh; }
+}
