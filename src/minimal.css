@@ -596,3 +596,43 @@ footer .brutal-border p { color: #444 !important; }
     max-height: 38vh;
   }
 }
+
+
+/* Reliable lyrics scrolling: give the opened content a definite scrollport height.
+   Flex sizing alone is insufficient when the grid/sidebar height is content-derived. */
+.player-sidebar {
+  min-height: 0 !important;
+}
+.player-lyrics {
+  display: block !important;
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: hidden !important;
+}
+.player-lyrics > summary {
+  display: list-item;
+  cursor: pointer;
+}
+.player-lyrics:not([open]) .player-lyrics__content {
+  display: none !important;
+}
+.player-lyrics[open] .player-lyrics__content {
+  display: block !important;
+  box-sizing: border-box;
+  height: clamp(160px, 36vh, 390px) !important;
+  min-height: 0 !important;
+  max-height: clamp(160px, 36vh, 390px) !important;
+  flex: none !important;
+  overflow-y: scroll !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+@media (max-width: 760px) {
+  .player-lyrics[open] .player-lyrics__content {
+    height: min(38vh, 320px) !important;
+    max-height: min(38vh, 320px) !important;
+  }
+}
