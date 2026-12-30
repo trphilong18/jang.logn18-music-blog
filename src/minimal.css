@@ -636,3 +636,191 @@ footer .brutal-border p { color: #444 !important; }
     max-height: min(38vh, 320px) !important;
   }
 }
+
+
+/* Profile page — restrained monochrome account and saved-library layout. */
+.profile-page {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  color: #171717;
+}
+.profile-back,
+.profile-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #d6d6d6;
+  border-radius: 0;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.profile-back { align-self: flex-start; }
+.profile-back:hover,
+.profile-logout:hover {
+  background: #171717;
+  border-color: #171717;
+  color: #fff;
+}
+.profile-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 160px;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid #d8d8d8;
+  background: #fff;
+}
+.profile-account__identity { min-width: 0; }
+.profile-eyebrow {
+  margin: 0 0 9px;
+  color: #777;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.profile-account h1 {
+  margin: 0;
+  color: #171717;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.profile-account__email {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.profile-logout {
+  min-height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+.profile-saved {
+  padding: clamp(22px, 3.5vw, 34px);
+  border: 1px solid #d8d8d8;
+  background: #fff;
+}
+.profile-saved__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.profile-saved__header h2 {
+  margin: 0;
+  color: #171717;
+  font-size: clamp(21px, 2.5vw, 27px);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.profile-saved__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #d8d8d8;
+  color: #171717;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.profile-song-list { border-top: 1px solid #dedede; }
+.profile-song {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid #dedede;
+  border-radius: 0;
+  background: #fff;
+  color: #171717;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: padding 140ms ease, background-color 140ms ease;
+}
+.profile-song:hover {
+  padding-right: 10px;
+  padding-left: 10px;
+  background: #f6f6f6;
+}
+.profile-song__index {
+  color: #999;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.profile-song__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-song__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  justify-self: end;
+  border: 1px solid #d8d8d8;
+  color: #171717;
+}
+.profile-song:hover .profile-song__play {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+.profile-empty {
+  margin: 0;
+  padding: 22px 0 4px;
+  border-top: 1px solid #dedede;
+  color: #777;
+  font-size: 13px;
+}
+.profile-error {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #e0b4b4;
+  color: #8a2525;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .profile-page { gap: 18px; }
+  .profile-account {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+    padding: 24px 20px;
+  }
+  .profile-logout { align-self: flex-start; }
+  .profile-saved { padding: 22px 18px; }
+  .profile-song { grid-template-columns: 27px minmax(0, 1fr) 32px; gap: 8px; }
+}
